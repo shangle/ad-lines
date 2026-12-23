@@ -1,0 +1,416 @@
+[
+  {
+    "id": "ad_1906_murray_shoes",
+    "pageKey": "1906",
+    "bbox": [3.5, 7.2, 29.2, 47.8],
+    "title": "Clearance Sale on Shoes & Oxfords",
+    "advertiser": "Henry C. Murray",
+    "category": "Fashion & Goods",
+    "clueNote": "Ladies' oxfords marked down from $2.00 to $1.55 and men's shoes to $1.60, with 'Bell Phone No. 21' and 'Free Delivery of Goods' marking the dawn of local telephone service in Sparta."
+  },
+  {
+    "id": "ad_1907_boydell_paint",
+    "pageKey": "1907",
+    "bbox": [18.2, 74.5, 42.8, 95.8],
+    "title": "How About Painting That House or Barn",
+    "advertiser": "Allen B. Way (Boydell Bros.)",
+    "category": "Home & Hardware",
+    "clueNote": "Classic turn-of-the-century letterpress typography pitching paint for both 'House or Barn'—note the era's plain wood-type borderless simplicity and the 'Mich.' abbreviation."
+  },
+  {
+    "id": "ad_1908_johnson_clearance",
+    "pageKey": "1908",
+    "bbox": [41.2, 11.4, 91.0, 84.2],
+    "title": "July Clearance Sale",
+    "advertiser": "A. A. Johnson & Co.",
+    "category": "Groceries & Food",
+    "clueNote": "Notice the dry-goods yardage prices (4¢–12¢ a yard), a free 22-inch suitcase with any $10 suit, and groceries like 17 pounds of sugar for $1.00 and eggs at 17¢ a dozen."
+  },
+  {
+    "id": "ad_1909_johnson_fabrics",
+    "pageKey": "1909",
+    "bbox": [42.5, 31.0, 91.2, 95.6],
+    "title": "Thousands of Yards of Wash Dress Fabrics",
+    "advertiser": "A. A. Johnson & Co.",
+    "category": "Fashion & Goods",
+    "clueNote": "Features the early Ladies' Home Journal Patterns medallion, cotton batiste and gingham sold by the yard (6¢–25¢), and women's 'waist' blouses priced at $1.00."
+  },
+  {
+    "id": "ad_1910_post_toasties",
+    "pageKey": "1910",
+    "bbox": [79.8, 70.8, 94.2, 94.8],
+    "title": "Post Toasties and Cream",
+    "advertiser": "Postum Cereal Co., Ltd.",
+    "category": "Groceries & Food",
+    "clueNote": "National patent-era magazine-style cereal copy from Battle Creek's Postum Cereal Co., using the pre-WWI slogan 'The Memory Lingers' and ornate quotation typography."
+  },
+  {
+    "id": "ad_1911_prize_contest",
+    "pageKey": "1911",
+    "bbox": [3.5, 6.8, 96.2, 97.5],
+    "title": "Great Prize Voting Contest",
+    "advertiser": "The Sparta Sentinel-Leader",
+    "category": "Entertainment",
+    "clueNote": "Newspaper subscription contests peaked in the 1910s. The top prize is a '$400 Oakland Piano,' alongside '$25.00 in Gold,' a 'Standard Phonograph,' and buggies & harnesses."
+  },
+  {
+    "id": "ad_1912_bolender_heat",
+    "pageKey": "1912",
+    "bbox": [67.0, 40.2, 99.0, 58.6],
+    "title": "Heat Helps! Hot Water Bottles",
+    "advertiser": "Bolender's Pharmacy",
+    "category": "Health & Pharmacy",
+    "clueNote": "Before electric heating pads became common in rural homes, drugstores marketed rubber hot-water bottles for toothaches, earaches, neuralgia, and cold winter feet."
+  },
+  {
+    "id": "ad_1914_coca_cola",
+    "pageKey": "1914",
+    "bbox": [67.8, 5.8, 91.8, 22.0],
+    "title": "Drink Coca-Cola",
+    "advertiser": "The Coca-Cola Co.",
+    "category": "Groceries & Food",
+    "clueNote": "One of Coca-Cola's earliest iconic newspaper silhouettes featuring the classic fountain glass and the black arrow pointing at the script trademark—well before contoured bottles dominated."
+  },
+  {
+    "id": "ad_1916_karo_griddle",
+    "pageKey": "1916",
+    "bbox": [71.8, 25.0, 98.4, 54.8],
+    "title": "Karo Premium Aluminum Griddle",
+    "advertiser": "Corn Products Refining Co.",
+    "category": "Home & Hardware",
+    "clueNote": "An early mail-in premium promotion: 85¢ in cash plus 50¢ worth of Karo syrup labels bought a 10½-inch solid aluminum griddle, back when aluminum cookware was a modern luxury."
+  },
+  {
+    "id": "ad_1918_liberty_bonds",
+    "pageKey": "1918",
+    "bbox": [3.5, 63.0, 31.8, 91.4],
+    "title": "Free Vault Storage for Liberty Bonds",
+    "advertiser": "Sparta State Bank",
+    "category": "Local Services",
+    "clueNote": "A quintessential World War I homefront appeal: 'Liberty Bonds' were issued in 1917–1918 (unlike WWII's 'War Bonds' or 'Victory Bonds'). Note the promise of '4% Interest.'"
+  },
+  {
+    "id": "ad_1919_tb_clinic",
+    "pageKey": "1919",
+    "bbox": [6.5, 37.0, 68.5, 95.2],
+    "title": "Free Tuberculosis & Influenza Clinic",
+    "advertiser": "Sparta Carnegie Library Clinic",
+    "category": "Health & Pharmacy",
+    "clueNote": "The bold line 'Every person who has Influenza should be examined' reflects the immediate aftermath of the 1918–1919 influenza pandemic. Held at Sparta's Carnegie Library."
+  },
+  {
+    "id": "ad_1921_wrigleys_pks",
+    "pageKey": "1921",
+    "bbox": [6.2, 6.0, 34.0, 48.2],
+    "title": "Wrigley's Newest Creation: P-K's",
+    "advertiser": "Wrigley's Chewing Gum",
+    "category": "Groceries & Food",
+    "clueNote": "Wrigley's introduced sugar-coated peppermint P-K's in the early 1920s at 10 pieces for 5¢, illustrated in bold jazz-age display typography alongside United Profit-Sharing coupons."
+  },
+  {
+    "id": "ad_1923_ludens",
+    "pageKey": "1923",
+    "bbox": [50.2, 77.2, 63.6, 84.0],
+    "title": "Luden's Menthol Cough Drops",
+    "advertiser": "Luden's",
+    "category": "Health & Pharmacy",
+    "clueNote": "Short punchy national patent-medicine box ad with a heavy black rule border and clean reverse-type emblem typical of early-1920s syndicate ad mats."
+  },
+  {
+    "id": "ad_1926_radiola",
+    "pageKey": "1926",
+    "bbox": [4.4, 44.5, 20.6, 59.8],
+    "title": "Radiola & Atwater-Kent Radio Sets",
+    "advertiser": "Geo. W. Bettes",
+    "category": "Appliances & Tech",
+    "clueNote": "Before home radios became affordable furniture consoles, local dealers sold RCA Radiola and Atwater-Kent tabletop sets spanning a huge price range: $15.00 to $165.00."
+  },
+  {
+    "id": "ad_1928_buick",
+    "pageKey": "1928",
+    "bbox": [6.8, 60.4, 36.2, 97.2],
+    "title": "Smart, Youthful, Colorful Buick",
+    "advertiser": "Enoch Armock, Dealer",
+    "category": "Auto & Transport",
+    "clueNote": "High-boxy Roaring Twenties sedans and coupes drawn in lively Art Deco illustration style, touting 'vivid and varied colors' and GMAC pricing from $1,195 to $1,995."
+  },
+  {
+    "id": "ad_1929_ford_garage",
+    "pageKey": "1929",
+    "bbox": [6.8, 51.0, 36.8, 79.4],
+    "title": "We Know Fords — Lincoln, Ford, Fordson",
+    "advertiser": "Johnson Brothers Sparta Garage",
+    "category": "Auto & Transport",
+    "clueNote": "Note the pairing of Lincoln, Ford, and Fordson tractors (Ford stopped U.S. Fordson production in 1928), plus Sparta's two-digit telephone number: 'PHONE 74.'"
+  },
+  {
+    "id": "ad_1930_printcraft",
+    "pageKey": "1930",
+    "bbox": [3.5, 70.4, 32.0, 95.0],
+    "title": "Printcraft Stationery — $1.00 Box",
+    "advertiser": "The Sentinel-Leader",
+    "category": "Local Services",
+    "clueNote": "A Depression-era house ad pitching '200 Sheets, 100 Envelopes' imprinted with your address for $1.00—mail-order thrift using a stylized late-1920s woodcut illustration."
+  },
+  {
+    "id": "ad_1932_ford_v8_show",
+    "pageKey": "1932",
+    "bbox": [56.0, 54.4, 96.4, 97.2],
+    "title": "Open Air Show — Talking Pictures & New Ford V-8",
+    "advertiser": "Johnson Bros. Garage",
+    "category": "Entertainment",
+    "clueNote": "'Talking Pictures' were still a crowd-drawing novelty, and Ford had just debuted its revolutionary low-priced V-8 engine—paired with the 'Ford Dixie Singers of Radio Fame.'"
+  },
+  {
+    "id": "ad_1934_ge_radio",
+    "pageKey": "1934",
+    "bbox": [28.4, 71.8, 54.4, 94.8],
+    "title": "Big Radio Value at a Small Price",
+    "advertiser": "Sparta Electric Co.",
+    "category": "Appliances & Tech",
+    "clueNote": "Tombstone-shaped cathedral/mantel General Electric tabletop radio marked down from $24.95 to $20.00—an unmistakable mid-1930s Depression-era radio silhouette."
+  },
+  {
+    "id": "ad_1936_sparta_lumber",
+    "pageKey": "1936",
+    "bbox": [2.8, 78.8, 28.2, 95.4],
+    "title": "Roofs Are Temperamental!",
+    "advertiser": "Sparta Lumber & Fuel Co.",
+    "category": "Home & Hardware",
+    "clueNote": "Charming mid-1930s cartoon house catching rain leaks inside, advertising 'By the Piece or Carload' with a two-digit Sparta phone number ('PHONE 33')."
+  },
+  {
+    "id": "ad_1938_auto_ferries",
+    "pageKey": "1938",
+    "bbox": [67.8, 22.8, 96.0, 54.2],
+    "title": "Auto Ferries Across Lake Michigan",
+    "advertiser": "Pere Marquette Railway",
+    "category": "Auto & Transport",
+    "clueNote": "Sleek late-1930s Streamline Moderne/Art Deco illustration advertising car-ferry shortcuts from Ludington, Milwaukee, and Manitowoc aboard Pere Marquette steamers."
+  },
+  {
+    "id": "ad_1939_finch_easter",
+    "pageKey": "1939",
+    "bbox": [6.5, 5.5, 96.0, 95.2],
+    "title": "Easter Sale — Monarch Finer Foods",
+    "advertiser": "H. L. Finch & Son",
+    "category": "Groceries & Food",
+    "clueNote": "Late-Depression grocery prices are astonishing: eggs 12¢, hams 21¢/lb, bacon 18¢/lb, 10 lbs sugar 46¢, sirloin steak 25¢/lb—and Wheaties came with a free Jack Armstrong flashlight!"
+  },
+  {
+    "id": "ad_1940_john_deere",
+    "pageKey": "1940",
+    "bbox": [60.0, 33.2, 93.0, 67.6],
+    "title": "John Deere General-Purpose Tractor",
+    "advertiser": "Wm. A. Rogers & Co.",
+    "category": "Home & Hardware",
+    "clueNote": "Highlights the transition from draft horses to pneumatic rubber-tired row-crop tractors, boasting 'fuel savings' and 'two-cylinder engine' power for year-round farm work."
+  },
+  {
+    "id": "ad_1942_war_bonds",
+    "pageKey": "1942",
+    "bbox": [4.5, 40.5, 29.0, 57.6],
+    "title": "Get Your United States War Bonds Here",
+    "advertiser": "Peoples State Bank",
+    "category": "Local Services",
+    "clueNote": "The crisp banner 'GET YOUR UNITED STATES WAR BONDS HERE' places this squarely during WWII, while FDIC insurance is still capped at '$5,000' under the Banking Act of 1933."
+  },
+  {
+    "id": "ad_1944_kelloggs",
+    "pageKey": "1944",
+    "bbox": [70.0, 60.4, 96.0, 71.8],
+    "title": "Tastes Great Anytime! Corn Flakes",
+    "advertiser": "Kellogg's",
+    "category": "Groceries & Food",
+    "clueNote": "Classic wartime nutrition angle: 'The Grain are Great Foods' calls Corn Flakes 'essential to human nutrition' as part of the government-backed Basic 7 food campaign."
+  },
+  {
+    "id": "ad_1945_fox_deluxe",
+    "pageKey": "1945",
+    "bbox": [28.2, 22.0, 55.2, 51.2],
+    "title": "Don't Say Fox… Say Fox D-E-E Luxe",
+    "advertiser": "Fox De Luxe Beer",
+    "category": "Groceries & Food",
+    "clueNote": "Playful mid-1940s mascot illustration and brush-script lettering for Peter Fox Brewing Co.'s famous regional Midwest beer slogan."
+  },
+  {
+    "id": "ad_1948_gibson_freezer",
+    "pageKey": "1948",
+    "bbox": [54.4, 42.2, 91.2, 95.4],
+    "title": "Gibson Upright Home Freezer & Speed Queen Washer",
+    "advertiser": "Wm. A. Rogers & Co.",
+    "category": "Appliances & Tech",
+    "clueNote": "Postwar appliance boom! Home freezers were a brand-new kitchen marvel—this Gibson upright ran $275.00, next to a $109.95 Speed Queen wringer washer and Soilax cleaner."
+  },
+  {
+    "id": "ad_1949_firestone_velon",
+    "pageKey": "1949",
+    "bbox": [67.4, 9.0, 96.0, 94.0],
+    "title": "Firestone Velón Plastic Screening",
+    "advertiser": "Carlson & Meyer",
+    "category": "Home & Hardware",
+    "clueNote": "Postwar synthetic plastics were pitched as futuristic miracles that 'won't rust, stain, break or bulge'—selling at 6¢ a square foot with free Burpee's zinnia seeds."
+  },
+  {
+    "id": "ad_1950_pontiac",
+    "pageKey": "1950",
+    "bbox": [43.8, 56.6, 90.4, 94.8],
+    "title": "Dollar for Dollar — You Can't Beat a Pontiac",
+    "advertiser": "Sparta Motors",
+    "category": "Auto & Transport",
+    "clueNote": "Pontiac's pontoon-fendered Chieftain and Streamliner models cost $1,597 to $1,928, introducing 'GM Hydra-Matic Drive' as optional automatic shifting alongside Silver Streak styling."
+  },
+  {
+    "id": "ad_1952_ben_franklin_toys",
+    "pageKey": "1952",
+    "bbox": [50.2, 6.2, 96.2, 95.8],
+    "title": "Santa's New Toytown Is Now Open!",
+    "advertiser": "Ben Franklin Store",
+    "category": "Entertainment",
+    "clueNote": "Classic baby-boom holiday spread: Tinker Toys, building blocks, dolls, rubber animals, Christmas cards at 2¢–5¢ each, and boxed candy from 69¢ to $2.98."
+  },
+  {
+    "id": "ad_1954_gas_dryer",
+    "pageKey": "1954",
+    "bbox": [2.2, 11.8, 36.2, 28.0],
+    "title": "Seems Like Everybody Wants a Gas Laundry Dryer",
+    "advertiser": "Michigan Consolidated Gas Co.",
+    "category": "Appliances & Tech",
+    "clueNote": "Mid-1950s cartoon style promoting automatic gas dryers for 'only $10 down'—promised to 'banish Blue Mondays' and cut ironing time in half."
+  },
+  {
+    "id": "ad_1955_matchless_range",
+    "pageKey": "1955",
+    "bbox": [5.2, 10.2, 36.4, 27.6],
+    "title": "Old Stove Round-Up — Matchless Gas Ranges",
+    "advertiser": "Michigan Consolidated Gas Co.",
+    "category": "Appliances & Tech",
+    "clueNote": "Taps into the 1950s Western craze ('Old Stove Round-Up') to sell pilot-lit 'matchless' gas ranges for just one dollar down and three years to pay."
+  },
+  {
+    "id": "ad_1958_sherrys_chair",
+    "pageKey": "1958",
+    "bbox": [72.6, 11.4, 98.0, 56.6],
+    "title": "Everyone's Favorite — A Chair for Christmas",
+    "advertiser": "Sherry's Furniture Store",
+    "category": "Home & Hardware",
+    "clueNote": "Features mid-century modern club, tufted, and 'far back' chairs with foam rubber cushions—and pitches evenings 'looking at your television' as a quintessential living-room moment."
+  },
+  {
+    "id": "ad_1959_ortho_peaches",
+    "pageKey": "1959",
+    "bbox": [63.2, 27.5, 96.2, 59.2],
+    "title": "Better Price on Peaches Due to Orthocide",
+    "advertiser": "California Spray-Chemical Corp.",
+    "category": "Local Services",
+    "clueNote": "Reflects Sparta's famous Peach Ridge orchard heritage—and notice the late-1950s 2L-5N telephone exchange format: 'CALL TU 7-9471' (TUxedo)."
+  },
+  {
+    "id": "ad_1960_valentines",
+    "pageKey": "1960",
+    "bbox": [71.8, 68.8, 96.8, 95.2],
+    "title": "Kiddies Valentines in Packages",
+    "advertiser": "Ben Franklin",
+    "category": "Fashion & Goods",
+    "clueNote": "Charming dime-store Valentine's display with boxed cards, heart seals, crepe paper, and penny-candy jelly beans and gum drops—classic crisp offset headline style."
+  },
+  {
+    "id": "ad_1961_fuel_kids",
+    "pageKey": "1961",
+    "bbox": [38.6, 52.4, 51.0, 73.0],
+    "title": "Fuel Kids — Old Folks Do the Rock and Roll",
+    "advertiser": "Fred Wood's Fuel Oil",
+    "category": "Local Services",
+    "clueNote": "A playful rhyme nods to the rock-and-roll era ('the old folks do the rock and roll!') while still carrying the Standard Oil torch logo and 'TU8-8371' phone number."
+  },
+  {
+    "id": "ad_1963_hoover",
+    "pageKey": "1963",
+    "bbox": [22.4, 13.6, 96.8, 58.2],
+    "title": "Hoover Gets Things Really Clean!",
+    "advertiser": "Hoover",
+    "category": "Appliances & Tech",
+    "clueNote": "Iconic Hoover Convertible upright vacuum ($54.95, 'It beats as it sweeps as it cleans') paired with a portable rolling spin-dryer washer ($159.95)."
+  },
+  {
+    "id": "ad_1964_aluminum_doors",
+    "pageKey": "1964",
+    "bbox": [2.2, 59.8, 41.2, 96.0],
+    "title": "Aluminum Combination Doors — $23.75",
+    "advertiser": "Standard Supply & Lumber Co.",
+    "category": "Home & Hardware",
+    "clueNote": "Notice the transition to all-digit phone numbers ('Phone 887-0611')—no more 'TU' letters—plus affordable 1960s aluminum storm doors at $23.75."
+  },
+  {
+    "id": "ad_1966_chevrolet",
+    "pageKey": "1966",
+    "bbox": [24.4, 46.6, 92.4, 95.4],
+    "title": "Your Chevrolet Dealer — Save You the Most",
+    "advertiser": "Hurt & Ray Stout Chevrolet",
+    "category": "Auto & Transport",
+    "clueNote": "Look at the lineup: Corvair Monza, Chevy II Nova, Chevelle Malibu, and Impala Convertible—each boasting 'an outside rearview mirror and seven other standard features for added safety'!"
+  },
+  {
+    "id": "ad_1968_bank_dreams",
+    "pageKey": "1968",
+    "bbox": [40.2, 22.8, 92.6, 95.8],
+    "title": "At This Bank You Can Buy 'DREAMS'",
+    "advertiser": "Sparta State Bank",
+    "category": "Local Services",
+    "clueNote": "Lists quintessential late-1960s aspirations—'TV sets,' 'flying lessons,' 'wishing for a new SNOWMOBILE?'—while FDIC insurance now covers up to $15,000 (raised in late 1966)."
+  },
+  {
+    "id": "ad_1969_mcculloch",
+    "pageKey": "1969",
+    "bbox": [5.2, 52.8, 38.0, 95.0],
+    "title": "Power Mac 6 — World's Lightest Chain Saw",
+    "advertiser": "Keizer Equipment (McCulloch)",
+    "category": "Home & Hardware",
+    "clueNote": "McCulloch's groundbreaking 6-pound Power Mac 6 debuted in 1968–1969 as the world's lightest consumer chain saw, pictured in crisp late-60s black-and-white ad art."
+  },
+  {
+    "id": "ad_1970_bank_hand",
+    "pageKey": "1970",
+    "bbox": [40.5, 25.5, 92.6, 96.0],
+    "title": "What a Hand! 5¾% & $20,000 FDIC",
+    "advertiser": "Sparta State Bank",
+    "category": "Local Services",
+    "clueNote": "Congress raised FDIC insurance coverage from $15,000 to $20,000 at the end of 1969—a dead-giveaway banking clue alongside high 5%–5¾% savings interest rates."
+  },
+  {
+    "id": "ad_1971_wahlstroms",
+    "pageKey": "1971",
+    "bbox": [6.5, 51.8, 35.0, 96.4],
+    "title": "Hob-nobber Naturally — Striped Knit Dress",
+    "advertiser": "Wahlstrom's Downtown Sparta",
+    "category": "Fashion & Goods",
+    "clueNote": "Early-1970s fashion clues abound: 'washable 100% polyester,' bold wide stripes, line-drawn illustration style, $18.95 price tag, and the early lowercase 'master charge' logo."
+  },
+  {
+    "id": "ad_1977_genie_opener",
+    "pageKey": "1977_07",
+    "bbox": [9.2, 6.2, 93.8, 70.0],
+    "title": "Genie Automatic Garage Door Openers",
+    "advertiser": "Standard Supply & Lumber",
+    "category": "Appliances & Tech",
+    "clueNote": "Mid-to-late-1970s tech jargon jumps right off the page: 'Cryptar II' boasting 'Large-scale integrated circuits (LSI),' alongside both 'Master Charge' and 'BankAmericard' logos."
+  },
+  {
+    "id": "ad_1978_bank_calc",
+    "pageKey": "1978_01",
+    "bbox": [8.8, 49.0, 90.8, 94.8],
+    "title": "It All Adds Up! — Pocket Calculator",
+    "advertiser": "Sparta State Bank",
+    "category": "Appliances & Tech",
+    "clueNote": "By the late 1970s, chunky LED handheld calculators had replaced slide rules and desk crank adders—framed here with thick retro-groovy rounded borders."
+  },
+  {
+    "id": "ad_1978_eberhard",
+    "pageKey": "1978_10",
+    "bbox": [8.4, 3.2, 92.8, 96.6],
+    "title": "Famous Brands Sale!",
+    "advertiser": "Eberhard Food Store",
+    "category": "Groceries & Food",
+    "clueNote": "Pure late-70s supermarket nostalgia: Jeno's Pizza Rolls (79¢), Eggo Waffles (69¢), Yoplait Yogurt (3 for $1), O-So Pop returnable bottles (5 for $1), and large eggs at 55¢ a dozen."
+  }
+]
