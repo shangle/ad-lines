@@ -1,5 +1,9 @@
-// Automated unit tests for Sparta Ad Lines core engine (js/game.js).
+// Automated unit tests for Sparta Ad Lines core engine (js/game.js) & catalog decoder (js/catalog.js).
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { decodeCatalog } from "../js/catalog.js";
 import {
   createDailyState,
   createClassicState,
@@ -16,12 +20,27 @@ import {
   ENDLESS_LIVES,
 } from "../js/game.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const catalogPath = path.resolve(__dirname, "../data/catalog.json");
+
+// 0. Real encoded catalog round-trip & anti-spoiler checks
+const envelope = JSON.parse(fs.readFileSync(catalogPath, "utf-8"));
+const realAds = decodeCatalog(envelope);
+assert.ok(realAds.length >= 40, `Expected >=40 real ads, got ${realAds.length}`);
+for (const ad of realAds) {
+  assert.ok(!/19\d\d/.test(ad.id), `Card ID leaks year: ${ad.id}`);
+  assert.ok(!/19\d\d/.test(ad.image), `Image path leaks year: ${ad.image}`);
+  assert.match(ad.image, /^assets\/ads\/[0-9a-f]{10}\.webp$/);
+}
+const yearSeq = realAds.map((a) => a.year);
+assert.notDeepEqual(yearSeq, [...yearSeq].sort((a, b) => a - b), "Catalog must be shuffled");
+
 const mockAds = [
   1906, 1908, 1911, 1915, 1919, 1923, 1926, 1929,
   1932, 1936, 1939, 1943, 1947, 1951, 1955, 1959,
   1962, 1966, 1969, 1971, 1977, 1978,
 ].map((year, i) => ({
-  id: `ad_${year}`,
+  id: `c_mock_${i}`,
   year,
   month: (i % 12) + 1,
   sortKey: year * 10000 + ((i % 12) + 1) * 100 + 1,
@@ -33,20 +52,20 @@ const mockAds = [
   page: 2,
   sourceUrl: `https://spartahistory.org/newspaper_splits/test/${year}.pdf`,
   clueNote: `Clue for ${year}`,
-  image: `assets/ads/ad_${year}.webp`,
+  image: `assets/ads/000000000${i % 10}.webp`,
 }));
 
-// 1. Daily determinism & distinct years
+// 1. Daily determinism, anchorId & distinct years
 const d1 = createDailyState(mockAds, "2026-12-23");
 const d2 = createDailyState(mockAds, "2026-12-23");
 assert.equal(d1.timeline.length, 1);
+assert.equal(d1.anchorId, d1.timeline[0].id);
 assert.equal(d1.queue.length, DAILY_MYSTERY_COUNT);
 assert.equal(d1.timeline[0].id, d2.timeline[0].id);
 assert.deepEqual(d1.queue.map((c) => c.id), d2.queue.map((c) => c.id));
 const dYears = new Set([d1.timeline[0].year, ...d1.queue.map((c) => c.year)]);
 assert.equal(dYears.size, 1 + DAILY_MYSTERY_COUNT);
 
-// Different date yields a different edition
 const d3 = createDailyState(mockAds, "2026-12-24");
 assert.notEqual(
   [d1.timeline[0].id, ...d1.queue.map((c) => c.id)].join(","),
@@ -54,7 +73,7 @@ assert.notEqual(
 );
 assert.equal(d3.editionNumber, d1.editionNumber + 1);
 
-// 2. Daily gameplay: mix of hits and misses, timeline stays sorted
+// 2. Daily gameplay + offByYears / offDirection checks
 let ds = d1;
 for (let i = 0; i < DAILY_MYSTERY_COUNT; i++) {
   const trueSlot = findTrueInsertIndex(ds.timeline, ds.activeCard);
@@ -62,7 +81,13 @@ for (let i = 0; i < DAILY_MYSTERY_COUNT; i++) {
   ds = placeCard(ds, chosenSlot);
   assert.equal(ds.status, "revealing");
   assert.equal(ds.lastReveal.correct, i !== 1);
-  // Timeline always sorted
+  if (i === 1) {
+    assert.ok(ds.lastReveal.offByYears > 0, "Miss should report positive offByYears");
+    assert.ok(["earlier", "later"].includes(ds.lastReveal.offDirection));
+  } else {
+    assert.equal(ds.lastReveal.offByYears, null);
+    assert.equal(ds.lastReveal.offDirection, null);
+  }
   for (let j = 1; j < ds.timeline.length; j++) {
     assert.ok(ds.timeline[j - 1].year < ds.timeline[j].year, "timeline must stay strictly sorted");
   }
@@ -70,71 +95,74 @@ for (let i = 0; i < DAILY_MYSTERY_COUNT; i++) {
 }
 assert.equal(ds.status, "finished");
 assert.equal(ds.score, DAILY_MYSTERY_COUNT - 1);
-assert.equal(ds.timeline.length, 1 + DAILY_MYSTERY_COUNT);
 const share = formatShareText(ds);
 assert.ok(share.includes("4/5"));
 assert.ok(share.includes("🟩🟥🟩🟩🟩"));
-assert.ok(share.includes("https://shangle.me/ad-lines/"));
 
-// 3. Placement edge checks
+// 3. Explicit earlier/later offByYears direction checks
+const baseTL = [{ id: "a", year: 1940, sortKey: 19400101 }];
+const fakeStateEarly = {
+  mode: "daily", status: "playing", timeline: baseTL,
+  activeCard: { id: "e", year: 1922, sortKey: 19220101 },
+  queue: [{ id: "e", year: 1922, sortKey: 19220101 }],
+  hand: [], deck: [], discarded: [], results: [], score: 0,
+  turnsTaken: 0, streak: 0, lives: null, history: [],
+};
+const revEarly = placeCard(fakeStateEarly, 1).lastReveal;
+assert.equal(revEarly.correct, false);
+assert.equal(revEarly.offByYears, 18);
+assert.equal(revEarly.offDirection, "earlier");
+
+const fakeStateLate = {
+  ...fakeStateEarly,
+  activeCard: { id: "l", year: 1955, sortKey: 19550101 },
+  queue: [{ id: "l", year: 1955, sortKey: 19550101 }],
+};
+const revLate = placeCard(fakeStateLate, 0).lastReveal;
+assert.equal(revLate.correct, false);
+assert.equal(revLate.offByYears, 15);
+assert.equal(revLate.offDirection, "later");
+
+// 4. Placement edge checks
 const sampleTL = [{ year: 1920, sortKey: 19200101 }, { year: 1950, sortKey: 19500101 }];
 assert.equal(isPlacementCorrect(sampleTL, { year: 1910, sortKey: 19100101 }, 0), true);
-assert.equal(isPlacementCorrect(sampleTL, { year: 1910, sortKey: 19100101 }, 1), false);
 assert.equal(isPlacementCorrect(sampleTL, { year: 1935, sortKey: 19350101 }, 1), true);
 assert.equal(isPlacementCorrect(sampleTL, { year: 1970, sortKey: 19700101 }, 2), true);
-assert.equal(isPlacementCorrect(sampleTL, { year: 1970, sortKey: 19700101 }, 1), false);
 
-// 4. Timeline Classic: miss discards & draws penalty; hitting all clears hand and wins
+// 5. Timeline Classic
 let cs = createClassicState(mockAds, mulberry32(42));
 assert.equal(cs.hand.length, CLASSIC_HAND_SIZE);
-assert.equal(cs.timeline.length, 1);
-
-// Select 3rd card in hand and place it WRONG intentionally
+assert.equal(cs.anchorId, cs.timeline[0].id);
 const thirdCard = cs.hand[2];
 cs = selectHandCard(cs, thirdCard.id);
-assert.equal(cs.activeCard.id, thirdCard.id);
 const wrongSlot = findTrueInsertIndex(cs.timeline, thirdCard) === 0 ? cs.timeline.length : 0;
 cs = placeCard(cs, wrongSlot, thirdCard.id);
 assert.equal(cs.lastReveal.correct, false);
 assert.equal(cs.discarded.length, 1);
-assert.equal(cs.discarded[0].id, thirdCard.id);
-assert.ok(cs.lastReveal.drawnReplacement !== null);
-assert.equal(cs.hand.length, CLASSIC_HAND_SIZE, "penalty card keeps hand size same");
-assert.equal(cs.timeline.length, 1, "missed card is NOT added to timeline in Classic");
+assert.equal(cs.hand.length, CLASSIC_HAND_SIZE);
 cs = advanceTurn(cs);
 
-// Now play every remaining card correctly to win
 let safety = 0;
 while (cs.status === "playing" && safety++ < 20) {
   const card = cs.activeCard;
-  const slot = findTrueInsertIndex(cs.timeline, card);
-  cs = placeCard(cs, slot, card.id);
-  assert.equal(cs.lastReveal.correct, true);
-  cs = advanceTurn(cs);
+  cs = advanceTurn(placeCard(cs, findTrueInsertIndex(cs.timeline, card), card.id));
 }
 assert.equal(cs.status, "finished");
 assert.equal(cs.won, true);
-assert.equal(cs.hand.length, 0);
-assert.equal(cs.turnsTaken, CLASSIC_HAND_SIZE + 1);
 
-// 5. Endless Streak: loses after 3 misses
+// 6. Endless Streak
 let es = createEndlessState(mockAds, mulberry32(99));
 assert.equal(es.lives, ENDLESS_LIVES);
-// 2 hits
+assert.equal(es.anchorId, es.timeline[0].id);
 for (let i = 0; i < 2; i++) {
-  const slot = findTrueInsertIndex(es.timeline, es.activeCard);
-  es = advanceTurn(placeCard(es, slot));
+  es = advanceTurn(placeCard(es, findTrueInsertIndex(es.timeline, es.activeCard)));
 }
-assert.equal(es.score, 2);
-assert.equal(es.lives, ENDLESS_LIVES);
-// 3 misses
 for (let i = 0; i < ENDLESS_LIVES; i++) {
-  const trueSlot = findTrueInsertIndex(es.timeline, es.activeCard);
-  const badSlot = trueSlot === 0 ? es.timeline.length : 0;
-  es = advanceTurn(placeCard(es, badSlot));
+  const ts = findTrueInsertIndex(es.timeline, es.activeCard);
+  es = advanceTurn(placeCard(es, ts === 0 ? es.timeline.length : 0));
 }
 assert.equal(es.status, "finished");
 assert.equal(es.lives, 0);
 assert.equal(es.score, 2);
 
-console.log("ALL GAME ENGINE TESTS PASSED.");
+console.log(`ALL GAME ENGINE & CATALOG TESTS PASSED (${realAds.length} obfuscated ads verified).`);

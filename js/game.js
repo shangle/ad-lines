@@ -161,6 +161,7 @@ export function createDailyState(ads, dateKey = getLocalDateKey()) {
     mode: "daily",
     dateKey,
     editionNumber: getEditionNumber(dateKey),
+    anchorId: anchor.id,
     timeline: [anchor],
     queue: remaining,
     activeCard: remaining[0] ?? null,
@@ -202,6 +203,7 @@ export function createClassicState(ads, rng = Math.random) {
     mode: "classic",
     dateKey: null,
     editionNumber: null,
+    anchorId: anchor.id,
     timeline: [anchor],
     queue: [],
     hand,
@@ -239,6 +241,7 @@ export function createEndlessState(ads, rng = Math.random) {
     mode: "endless",
     dateKey: null,
     editionNumber: null,
+    anchorId: anchor.id,
     timeline: [anchor],
     queue,
     hand: [],
@@ -293,6 +296,23 @@ export function placeCard(state, slotIndex, cardId = null) {
   const chosenWindow = getSlotWindowLabel(state.timeline, clampedSlot);
   const trueWindow = getSlotWindowLabel(state.timeline, trueIndex);
 
+  let offByYears = null;
+  let offDirection = null;
+  if (!correct) {
+    const left = clampedSlot > 0 ? state.timeline[clampedSlot - 1] : null;
+    const right = clampedSlot < state.timeline.length ? state.timeline[clampedSlot] : null;
+    if (left && compareAds(card, left) < 0) {
+      offByYears = Math.max(0, left.year - card.year);
+      offDirection = "earlier";
+    } else if (right && compareAds(card, right) > 0) {
+      offByYears = Math.max(0, card.year - right.year);
+      offDirection = "later";
+    } else {
+      offByYears = 0;
+      offDirection = "same";
+    }
+  }
+
   const nextTimeline = state.timeline.slice();
   const nextResults = state.results.concat(correct ? "hit" : "miss");
   const nextTurns = state.turnsTaken + 1;
@@ -338,6 +358,8 @@ export function placeCard(state, slotIndex, cardId = null) {
     chosenWindow,
     trueIndex,
     trueWindow,
+    offByYears,
+    offDirection,
     insertedOnTimeline,
     drawnReplacement,
     turnNumber: nextTurns,

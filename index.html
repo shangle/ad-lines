@@ -2,130 +2,111 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Sparta Ad Lines — Historical Newspaper Ad Timeline</title>
   <meta name="description" content="Arrange real vintage newspaper advertisements from Sparta, Michigan (1906–1978) in chronological order. Inspired by Laugh Lines and Timeline.">
   <meta property="og:title" content="Sparta Ad Lines — Vintage Newspaper Ad Timeline">
   <meta property="og:description" content="Can you date real newspaper advertisements from 1906–1978? A daily puzzle & timeline game from the Sparta Township archives.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://shangle.me/ad-lines/">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23191714'/><rect x='6' y='6' width='52' height='52' rx='4' fill='%23F4EEE1' stroke='%23B5332A' stroke-width='3'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%23191714'>A</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23151f1b'/><rect x='6' y='6' width='52' height='52' rx='4' fill='%23f7f1e3' stroke='%23d9a441' stroke-width='3'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%23191714'>A</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="desk-grain" aria-hidden="true"></div>
 
-  <div class="page-shell">
-    <!-- MASTHEAD -->
-    <header class="masthead">
-      <div class="masthead-top">
-        <span class="masthead-meta" id="masthead-edition">Vol. I &bull; 1906–1978</span>
-        <div class="masthead-utils" role="toolbar" aria-label="Game tools">
-          <button class="icon-btn" id="btn-archive" type="button" title="Morgue File (Archive)" aria-label="Morgue File Archive">
-            <span class="icon-glyph" aria-hidden="true">🗂</span>
-            <span class="icon-label">Morgue</span>
-          </button>
-          <button class="icon-btn" id="btn-stats" type="button" title="Statistics" aria-label="Statistics">
-            <span class="icon-glyph" aria-hidden="true">▤</span>
-            <span class="icon-label">Stats</span>
-          </button>
-          <button class="icon-btn" id="btn-help" type="button" title="How to Play" aria-label="How to Play">
-            <span class="icon-glyph" aria-hidden="true">?</span>
-            <span class="icon-label">Rules</span>
-          </button>
-          <button class="icon-btn" id="btn-sound" type="button" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
-            <span class="icon-glyph" id="sound-glyph" aria-hidden="true">♪</span>
-            <span class="icon-label" id="sound-label">SFX</span>
-          </button>
-        </div>
+  <!-- LOCKED 100dvh GAME BOARD SHELL -->
+  <div class="game-shell" id="game-shell" data-mode="daily" data-status="loading">
+    <!-- ROW 1: Compact HUD Bar -->
+    <header class="hud-bar" id="hud-bar">
+      <div class="hud-left">
+        <span class="hud-brand">SPARTA AD LINES</span>
+        <nav class="mode-switch" aria-label="Game modes">
+          <button class="mode-pill is-active" data-mode="daily" type="button">Daily</button>
+          <button class="mode-pill" data-mode="classic" type="button">Classic</button>
+          <button class="mode-pill" data-mode="endless" type="button">Endless</button>
+        </nav>
       </div>
 
-      <div class="masthead-title-row">
-        <h1 class="masthead-title">SPARTA AD LINES</h1>
-        <p class="masthead-sub">Est. 1906–1978 &bull; Archival Clippings from The Sentinel Leader &amp; North Kent Leader</p>
+      <div class="hud-center" id="hud-status" aria-live="polite">
+        <span class="hud-chip">Loading archive…</span>
       </div>
 
-      <nav class="mode-bar" aria-label="Game modes">
-        <button class="mode-tab is-active" data-mode="daily" type="button">
-          <span class="mode-tab-title">Daily Edition</span>
-          <span class="mode-tab-sub">5 ads &bull; Same for everyone</span>
+      <div class="hud-right" role="toolbar" aria-label="Game tools">
+        <button class="hud-icon-btn" id="btn-archive" type="button" title="Morgue File Archive" aria-label="Morgue File Archive">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 14h6"/></svg>
         </button>
-        <button class="mode-tab" data-mode="classic" type="button">
-          <span class="mode-tab-title">Timeline Classic</span>
-          <span class="mode-tab-sub">Empty your 5-card hand</span>
+        <button class="hud-icon-btn" id="btn-stats" type="button" title="Statistics" aria-label="Statistics">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6"/><path d="M12 20V8"/><path d="M19 20v-10"/></svg>
         </button>
-        <button class="mode-tab" data-mode="endless" type="button">
-          <span class="mode-tab-title">Endless Streak</span>
-          <span class="mode-tab-sub">3 Press Passes</span>
+        <button class="hud-icon-btn" id="btn-help" type="button" title="Rules & Credits" aria-label="Rules and Credits">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>
         </button>
-      </nav>
+        <button class="hud-icon-btn" id="btn-sound" type="button" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg id="sound-icon-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg>
+        </button>
+      </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main id="app-main" class="main-content">
-      <div class="loading-box" id="loading-box">
+    <!-- ROW 2: Fixed-Dimension Center Stage Deck -->
+    <main class="stage-area" id="stage-area">
+      <div class="loading-overlay" id="loading-box">
         <div class="loading-spinner" aria-hidden="true"></div>
-        <p>Pulling archival clippings from the Sparta morgue file…</p>
+        <p>Setting the Sparta press desk…</p>
       </div>
 
-      <div id="game-root" class="game-root" hidden>
-        <!-- Status Bar -->
-        <section class="status-strip" aria-live="polite" id="status-strip"></section>
-
-        <!-- Reveal Banner (shown after placing a card) -->
-        <section class="reveal-banner" id="reveal-banner" hidden aria-live="assertive"></section>
-
-        <!-- Completion Summary (shown when game ends) -->
-        <section class="summary-card" id="summary-card" hidden aria-live="polite"></section>
-
-        <!-- Active Mystery Card Stage -->
-        <section class="mystery-stage" id="mystery-stage" aria-label="Mystery advertisement to place"></section>
-
-        <!-- Timeline Track -->
-        <section class="timeline-section" id="timeline-section" aria-label="Chronological timeline">
-          <div class="timeline-header">
-            <span class="timeline-dir-label">&larr; EARLIER</span>
-            <div class="timeline-center-hint" id="timeline-hint">
-              Select a slot along the line or drag the clipping directly
-            </div>
-            <span class="timeline-dir-label">LATER &rarr;</span>
+      <section class="stage-deck" id="stage-deck" aria-label="Active advertisement clipping" hidden>
+        <div class="clipping-well" id="clipping-well">
+          <div class="clipping-mount" id="clipping-mount">
+            <img id="stage-img" alt="Vintage newspaper advertisement clipping — date hidden" decoding="async">
+            <div class="stage-stamp" id="stage-stamp" hidden aria-hidden="true"></div>
           </div>
+          <span class="mobile-turn-pill" id="mobile-turn-pill" aria-hidden="true"></span>
+          <button class="clipping-zoom-btn" id="btn-stage-zoom" type="button" aria-label="Magnify clipping (Z)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            <span>Zoom</span>
+          </button>
+        </div>
 
-          <div class="timeline-frame">
-            <button class="scroll-nav scroll-prev" id="btn-scroll-left" type="button" aria-label="Scroll timeline left">&lsaquo;</button>
-            <div class="timeline-scroller" id="timeline-scroller">
-              <div class="timeline-track" id="timeline-track"></div>
-            </div>
-            <button class="scroll-nav scroll-next" id="btn-scroll-right" type="button" aria-label="Scroll timeline right">&rsaquo;</button>
-          </div>
-
-          <!-- Confirm placement bar -->
-          <div class="confirm-bar" id="confirm-bar"></div>
-        </section>
-
-        <!-- Classic Mode Hand Tray -->
-        <section class="hand-tray" id="hand-tray" hidden aria-label="Your hand of advertisements"></section>
-      </div>
+        <aside class="stage-panel" id="stage-panel" aria-live="polite"></aside>
+      </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="site-footer">
-      <div class="footer-rule"></div>
-      <p class="footer-credit">
-        Archival scans courtesy of the <strong>Sparta Township Historical Commission</strong>
-        (<a href="https://spartahistory.org/newspaper_splits/" target="_blank" rel="noopener noreferrer">spartahistory.org/newspaper_splits/</a>).
-      </p>
-      <p class="footer-credit">
-        Inspired by <em>The New Yorker</em>&rsquo;s <strong>Laugh Lines</strong> and the board game <strong>Timeline</strong>.
-        Curated for <a href="https://shangle.me/" target="_blank" rel="noopener noreferrer">shangle.me</a>.
-      </p>
-      <p class="footer-shortcuts">
-        Keys: <kbd>&larr;</kbd><kbd>&rarr;</kbd> move slot &bull; <kbd>Enter</kbd> lock in / next &bull; <kbd>Z</kbd> magnify &bull; <kbd>1</kbd>–<kbd>5</kbd> pick hand card &bull; <kbd>Esc</kbd> close modal
-      </p>
-    </footer>
+    <!-- ROW 3: Unified Action & Verdict Fulcrum (CTA button NEVER moves) -->
+    <section class="action-fulcrum" id="action-fulcrum" aria-live="assertive">
+      <div class="fulcrum-inner">
+        <div class="fulcrum-left" id="fulcrum-left"></div>
+        <button class="btn-cta" id="btn-fulcrum-cta" type="button" disabled>LOCK IN</button>
+      </div>
+    </section>
+
+    <!-- ROW 4: Fixed-Height Timeline Rail -->
+    <section class="timeline-rail" id="timeline-rail" aria-label="Chronological timeline">
+      <div class="timeline-header">
+        <span class="rail-dir">&larr; EARLIER</span>
+        <span class="rail-hint" id="timeline-hint">Pick a slot or drag clipping</span>
+        <span class="rail-dir">LATER &rarr;</span>
+      </div>
+      <div class="timeline-frame">
+        <button class="scroll-nav scroll-prev" id="btn-scroll-left" type="button" aria-label="Scroll timeline left">&lsaquo;</button>
+        <div class="timeline-scroller" id="timeline-scroller">
+          <div class="timeline-track" id="timeline-track"></div>
+        </div>
+        <button class="scroll-nav scroll-next" id="btn-scroll-right" type="button" aria-label="Scroll timeline right">&rsaquo;</button>
+      </div>
+    </section>
+
+    <!-- ROW 5: Classic Mode Fixed Hand Dock -->
+    <section class="hand-dock" id="hand-dock" hidden aria-label="Your hand of advertisements"></section>
+  </div>
+
+  <!-- END-OF-GAME SUMMARY MODAL (0px board shift) -->
+  <div class="modal-backdrop" id="summary-modal" hidden role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="summary-sheet" id="summary-sheet"></div>
   </div>
 
   <!-- LIGHTBOX (Pan & Zoom Magnifier) -->
@@ -144,12 +125,12 @@
         <img id="lightbox-img" alt="Magnified vintage newspaper advertisement" draggable="false">
       </div>
       <div class="lightbox-footer" id="lightbox-footer">
-        Drag to pan when zoomed &bull; Scroll wheel or double-click to zoom
+        Drag to pan when zoomed &bull; Scroll wheel or double-click to inspect fine print
       </div>
     </div>
   </div>
 
-  <!-- GENERIC MODAL (Morgue File / Stats / Rules) -->
+  <!-- GENERIC DIALOG (Morgue File / Stats / Rules & Credits) -->
   <div class="modal-backdrop" id="dialog-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-title">
     <div class="dialog-sheet">
       <div class="dialog-header">

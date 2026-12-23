@@ -1,6 +1,6 @@
 // localStorage persistence for Sparta Ad Lines.
 
-const STORAGE_KEY = "sparta_ad_lines_v1";
+const STORAGE_KEY = "sparta_ad_lines_v2";
 
 function defaultData() {
   return {
@@ -89,6 +89,7 @@ export function serializeDailyState(state) {
   return {
     dateKey: state.dateKey,
     editionNumber: state.editionNumber,
+    anchorId: state.anchorId ?? null,
     timelineIds: state.timeline.map((c) => c.id),
     queueIds: state.queue.map((c) => c.id),
     activeCardId: state.activeCard?.id ?? null,
@@ -108,6 +109,8 @@ export function serializeDailyState(state) {
           chosenWindow: state.lastReveal.chosenWindow,
           trueIndex: state.lastReveal.trueIndex,
           trueWindow: state.lastReveal.trueWindow,
+          offByYears: state.lastReveal.offByYears ?? null,
+          offDirection: state.lastReveal.offDirection ?? null,
           insertedOnTimeline: state.lastReveal.insertedOnTimeline,
           turnNumber: state.lastReveal.turnNumber,
         }
@@ -128,6 +131,8 @@ export function restoreDailyState(snap, adsById) {
   if (snap.lastReveal && snap.lastRevealCardId && adsById.has(snap.lastRevealCardId)) {
     lastReveal = {
       ...snap.lastReveal,
+      offByYears: snap.lastReveal.offByYears ?? null,
+      offDirection: snap.lastReveal.offDirection ?? null,
       card: adsById.get(snap.lastRevealCardId),
       drawnReplacement: null,
     };
@@ -137,6 +142,7 @@ export function restoreDailyState(snap, adsById) {
     mode: "daily",
     dateKey: snap.dateKey,
     editionNumber: snap.editionNumber,
+    anchorId: snap.anchorId ?? timeline[0]?.id ?? null,
     timeline,
     queue,
     hand: [],
