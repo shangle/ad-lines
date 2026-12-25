@@ -19,7 +19,7 @@
   <div class="desk-grain" aria-hidden="true"></div>
 
   <!-- LOCKED 100dvh GAME BOARD SHELL -->
-  <div class="game-shell" id="game-shell" data-mode="daily" data-status="loading">
+  <div class="game-shell" id="game-shell" data-mode="daily" data-status="loading" data-phase="IDLE">
     <!-- ROW 1: Compact HUD Bar -->
     <header class="hud-bar" id="hud-bar">
       <div class="hud-left">
@@ -52,57 +52,51 @@
       </div>
     </header>
 
-    <!-- ROW 2: Fixed-Dimension Center Stage Deck -->
-    <main class="stage-area" id="stage-area">
+    <!-- ROW 2: Auto-Fit Book Wedge Sequence Stage -->
+    <main class="sequence-stage" id="sequence-stage" aria-label="Chronological advertisement sequence">
       <div class="loading-overlay" id="loading-box">
         <div class="loading-spinner" aria-hidden="true"></div>
         <p>Setting the Sparta press desk…</p>
       </div>
 
-      <section class="stage-deck" id="stage-deck" aria-label="Active advertisement clipping" hidden>
-        <div class="clipping-well" id="clipping-well">
-          <div class="clipping-mount" id="clipping-mount">
-            <img id="stage-img" alt="Vintage newspaper advertisement clipping — date hidden" decoding="async">
-            <div class="stage-stamp" id="stage-stamp" hidden aria-hidden="true"></div>
-          </div>
-          <span class="mobile-turn-pill" id="mobile-turn-pill" aria-hidden="true"></span>
-          <button class="clipping-zoom-btn" id="btn-stage-zoom" type="button" aria-label="Magnify clipping (Z)">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
-            <span>Zoom</span>
+      <span class="stage-dir stage-dir-left" aria-hidden="true">&larr; EARLIER</span>
+      <span class="stage-dir stage-dir-right" aria-hidden="true">LATER &rarr;</span>
+      <div class="stage-horizon" aria-hidden="true"></div>
+
+      <!-- Stable-keyed placed cards live here -->
+      <div class="sequence-layer" id="sequence-layer"></div>
+
+      <!-- Subtle dashed ghost pocket during DRAGGING -->
+      <div class="wedge-ghost" id="wedge-ghost" hidden aria-hidden="true">
+        <span class="wedge-ghost-label">DROP HERE</span>
+      </div>
+
+      <!-- Surrounding Confirmation Frame during PENDING_CONFIRM -->
+      <div class="confirm-frame" id="confirm-frame" hidden role="region" aria-label="Confirm card placement">
+        <span class="confirm-badge">PLACE HERE?</span>
+        <div class="confirm-card-slot" id="confirm-card-slot"></div>
+        <div class="confirm-tray" id="confirm-tray">
+          <button class="confirm-cancel-btn" id="btn-confirm-cancel" type="button" title="Cancel (Esc)" aria-label="Cancel placement">&times;</button>
+          <button class="confirm-place-btn" id="btn-confirm-place" type="button">
+            <span>&#10003; Place</span>
           </button>
         </div>
-
-        <aside class="stage-panel" id="stage-panel" aria-live="polite"></aside>
-      </section>
+      </div>
     </main>
 
-    <!-- ROW 3: Unified Action & Verdict Fulcrum (CTA button NEVER moves) -->
-    <section class="action-fulcrum" id="action-fulcrum" aria-live="assertive">
-      <div class="fulcrum-inner">
-        <div class="fulcrum-left" id="fulcrum-left"></div>
-        <button class="btn-cta" id="btn-fulcrum-cta" type="button" disabled>LOCK IN</button>
-      </div>
+    <!-- ROW 3: Compact Status / Verdict Ribbon -->
+    <section class="status-ribbon" id="status-ribbon" aria-live="polite">
+      <div class="ribbon-inner" id="ribbon-inner"></div>
     </section>
 
-    <!-- ROW 4: Fixed-Height Timeline Rail -->
-    <section class="timeline-rail" id="timeline-rail" aria-label="Chronological timeline">
-      <div class="timeline-header">
-        <span class="rail-dir">&larr; EARLIER</span>
-        <span class="rail-hint" id="timeline-hint">Pick a slot or drag clipping</span>
-        <span class="rail-dir">LATER &rarr;</span>
-      </div>
-      <div class="timeline-frame">
-        <button class="scroll-nav scroll-prev" id="btn-scroll-left" type="button" aria-label="Scroll timeline left">&lsaquo;</button>
-        <div class="timeline-scroller" id="timeline-scroller">
-          <div class="timeline-track" id="timeline-track"></div>
-        </div>
-        <button class="scroll-nav scroll-next" id="btn-scroll-right" type="button" aria-label="Scroll timeline right">&rsaquo;</button>
-      </div>
+    <!-- ROW 4: Fixed-Height Bottom Staging Dock (Playing Card(s) OR In-Place Reveal) -->
+    <section class="staging-dock" id="staging-dock" aria-label="Staging dock">
+      <div class="dock-inner" id="dock-inner"></div>
     </section>
-
-    <!-- ROW 5: Classic Mode Fixed Hand Dock -->
-    <section class="hand-dock" id="hand-dock" hidden aria-label="Your hand of advertisements"></section>
   </div>
+
+  <!-- FLOATING DRAG GHOST LAYER -->
+  <div class="drag-ghost-layer" id="drag-ghost-layer" hidden aria-hidden="true"></div>
 
   <!-- END-OF-GAME SUMMARY MODAL (0px board shift) -->
   <div class="modal-backdrop" id="summary-modal" hidden role="dialog" aria-modal="true" aria-labelledby="summary-title">

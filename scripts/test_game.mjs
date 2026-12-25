@@ -5,6 +5,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeCatalog } from "../js/catalog.js";
 import {
+  CARD_W,
+  computeRestingLayout,
+  computeActiveLayout,
+  hitTestInsertionIndex,
+} from "../js/timeline-engine.js";
+import {
   createDailyState,
   createClassicState,
   createEndlessState,
@@ -165,4 +171,43 @@ assert.equal(es.status, "finished");
 assert.equal(es.lives, 0);
 assert.equal(es.score, 2);
 
-console.log(`ALL GAME ENGINE & CATALOG TESTS PASSED (${realAds.length} obfuscated ads verified).`);
+// 7. Timeline Engine: Auto-Fit (1, 7, 12 cards), Zero-Jitter hit test, Book Wedge & Neighbor Zoom
+for (const count of [1, 7, 12]) {
+  const cards = mockAds.slice(0, count);
+  for (const [w, h] of [[1280, 468], [390, 466]]) {
+    const rest = computeRestingLayout(cards, w, h);
+    assert.equal(rest.cards.length, count);
+    // Centers strictly increasing -> zero jitter hit test
+    for (let i = 1; i < rest.cards.length; i++) {
+      assert.ok(rest.cards[i].x > rest.cards[i - 1].x, `Resting centers must ascend (${count} @ ${w}x${h})`);
+    }
+    assert.equal(hitTestInsertionIndex(rest.cards, -50), 0);
+    assert.equal(hitTestInsertionIndex(rest.cards, w + 50), count);
+    if (count >= 2) {
+      const mid = (rest.cards[0].x + rest.cards[1].x) / 2;
+      assert.equal(hitTestInsertionIndex(rest.cards, mid - 1), 1);
+      assert.equal(hitTestInsertionIndex(rest.cards, rest.cards[0].x - 1), 0);
+    }
+
+    // Active PENDING_CONFIRM layout at start, middle, end must keep frame inside stage bounds
+    for (const gap of [0, Math.floor(count / 2), count]) {
+      const act = computeActiveLayout(cards, w, h, gap, "pending");
+      assert.ok(act.pocketX - act.frameW / 2 >= 0, `Frame clipped left (${count} @ ${w}x${h} gap=${gap})`);
+      assert.ok(act.pocketX + act.frameW / 2 <= w + 0.5, `Frame clipped right (${count} @ ${w}x${h} gap=${gap})`);
+      assert.ok(act.pocketY - act.frameH / 2 >= 0, `Frame clipped top (${count} @ ${w}x${h} gap=${gap})`);
+      assert.ok(act.pocketY + act.frameH / 2 <= h + 0.5, `Frame clipped bottom (${count} @ ${w}x${h} gap=${gap})`);
+      // Immediate neighbor tilts outward like parting books
+      if (gap > 0) assert.equal(act.cards[gap - 1].rotate, -7.5);
+      if (gap < count) assert.equal(act.cards[gap].rotate, 7.5);
+    }
+  }
+}
+// Neighbor zoom activates when dense (7 cards @ 1280 -> scaleUsed < 0.88 or 12 cards @ 1280)
+const dense12 = computeActiveLayout(mockAds.slice(0, 12), 1280, 468, 6, "pending");
+assert.ok(dense12.scaleUsed < 0.88, "12 cards should compress below 0.88");
+assert.ok(dense12.cards[5].scale > dense12.cards[0].scale, "Left wedge neighbor should zoom above far cards");
+assert.ok(dense12.cards[6].scale > dense12.cards[11].scale, "Right wedge neighbor should zoom above far cards");
+assert.ok(dense12.cards[5].isNeighbor && dense12.cards[6].isNeighbor);
+assert.ok(CARD_W > 0);
+
+console.log(`ALL GAME ENGINE, CATALOG & TIMELINE PHYSICS TESTS PASSED (${realAds.length} obfuscated ads verified).`);
