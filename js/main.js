@@ -3,6 +3,7 @@
 import { decodeCatalog } from "./catalog.js";
 import {
   getLocalDateKey,
+  getDeckMeta,
   createDailyState,
   createClassicState,
   createEndlessState,
@@ -21,6 +22,7 @@ import {
 import {
   loadStore,
   saveStore,
+  dailySessionKey,
   markDiscovered,
   serializeDailyState,
   restoreDailyState,
@@ -48,6 +50,7 @@ import {
   renderRevealDock,
   renderSummarySheet,
   renderRulesDialog,
+  renderDeckDialog,
   renderStatsDialog,
   renderArchiveDialog,
 } from "./ui.js";
@@ -57,7 +60,9 @@ let allAds = [];
 let adsById = new Map();
 let store = loadStore();
 let currentMode = "daily";
+let currentDeck = store.selectedDeck || "all";
 let state = null;
+let archiveFilterDeck = "all";
 let archiveFilterDecade = "all";
 let archiveFilterCat = "all";
 const preloaded = new Set();
@@ -85,6 +90,7 @@ let lbStartY = 0;
 
 // DOM refs
 const gameShell = document.getElementById("game-shell");
+const deckTriggerLabel = document.getElementById("deck-trigger-label");
 const hudStatus = document.getElementById("hud-status");
 const sequenceStage = document.getElementById("sequence-stage");
 const loadingBox = document.getElementById("loading-box");
@@ -165,9 +171,15 @@ function updateSoundUi() {
 
 function persistDailyIfNeeded() {
   if (state?.mode === "daily") {
-    store.dailySessions[state.dateKey] = serializeDailyState(state);
+    const sk = dailySessionKey(state.dateKey, state.deckId || "all");
+    store.dailySessions[sk] = serializeDailyState(state);
     saveStore(store);
   }
+}
+
+function updateDeckUi() {
+  const meta = getDeckMeta(currentDeck);
+  if (deckTriggerLabel) deckTriggerLabel.textContent = meta.shortLabel;
 }
 
 function getCardById(id) {
@@ -422,7 +434,7 @@ function renderDock({ flipReturnCardId = null, flipFromRect = null } = {}) {
   dockInner.innerHTML = `
     <div class="dock-side">
       <span class="dock-kicker">${esc(kicker)}</span>
-      <h2 class="dock-prompt">When did this ad run?</h2>
+      <h2 class="dock-prompt">${esc(getDeckMeta(state.deckId || currentDeck).prompt)}</h2>
       <p class="dock-sub">Drag into the shelf above.</p>
       <button class="dock-action-btn" id="btn-dock-zoom" type="button">Inspect (Z)</button>
     </div>
@@ -738,6 +750,17 @@ function handleNextTurn() {
   renderAll();
 }
 
+function switchDeck(deckId) {
+  currentDeck = deckId;
+  store.selectedDeck = deckId;
+  saveStore(store);
+  updateDeckUi();
+  dialogModal.hidden = true;
+  playPaperSlide();
+  initMode(currentMode, false);
+  showToast(`Collection: ${getDeckMeta(deckId).label}`);
+}
+
 function initMode(mode, forceFresh = false) {
   currentMode = mode;
   placePhase = "IDLE";
@@ -753,25 +776,27 @@ function initMode(mode, forceFresh = false) {
   sequenceLayer.innerHTML = "";
   placedCardNodes.clear();
 
+  updateDeckUi();
   document.querySelectorAll(".mode-pill").forEach((pill) => {
     pill.classList.toggle("is-active", pill.dataset.mode === mode);
   });
 
   if (mode === "daily") {
     const today = getLocalDateKey();
-    if (!forceFresh && store.dailySessions[today]) {
-      const restored = restoreDailyState(store.dailySessions[today], adsById);
-      state = restored || createDailyState(allAds, today);
+    const sk = dailySessionKey(today, currentDeck);
+    if (!forceFresh && store.dailySessions[sk]) {
+      const restored = restoreDailyState(store.dailySessions[sk], adsById);
+      state = restored || createDailyState(allAds, today, currentDeck);
     } else {
-      state = createDailyState(allAds, today);
+      state = createDailyState(allAds, today, currentDeck);
     }
     markDiscovered(store, state.timeline.map((c) => c.id));
     persistDailyIfNeeded();
   } else if (mode === "classic") {
-    state = createClassicState(allAds);
+    state = createClassicState(allAds, Math.random, currentDeck);
     markDiscovered(store, state.timeline.map((c) => c.id));
   } else {
-    state = createEndlessState(allAds);
+    state = createEndlessState(allAds, Math.random, currentDeck);
     markDiscovered(store, state.timeline.map((c) => c.id));
   }
 
@@ -821,14 +846,17 @@ function openLightbox(card, hideDate = false) {
   lbZoom = 1; lbX = 0; lbY = 0;
   lightboxImg.src = card.image;
   lightboxImg.alt = hideDate
-    ? "Vintage newspaper advertisement — date hidden"
+    ? "Archival Sparta history clipping — date hidden"
     : `${card.advertiser} — ${card.title} (${card.dateDisplay})`;
   lightboxTitle.textContent = hideDate
     ? "Mystery Clipping — Archival Magnifier"
     : `${card.year} • ${card.advertiser} — ${card.title}`;
-  lightboxFooter.textContent = hideDate
-    ? "Drag to pan when zoomed • Scroll wheel or double-click to inspect fine print"
-    : `${card.newspaper}${card.page ? ` • Page ${card.page}` : ""} • ${card.dateDisplay}`;
+  if (hideDate) {
+    lightboxFooter.textContent = "Drag to pan when zoomed • Scroll wheel or double-click to inspect fine print";
+  } else {
+    const srcMeta = `${card.newspaper}${card.page ? ` • Page ${card.page}` : ""} • ${card.dateDisplay}`;
+    lightboxFooter.innerHTML = `${esc(srcMeta)}${card.clueNote ? ` &mdash; <span>${esc(card.clueNote)}</span>` : ""} <a class="lb-source-link" href="${esc(card.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source &nearr;</a>`;
+  }
   lightboxModal.hidden = false;
   applyLightboxTransform();
 }
@@ -842,13 +870,19 @@ function openDialog(kind) {
   if (kind === "rules") {
     dialogTitle.textContent = "Rules & Archival Credits";
     renderRulesDialog(dialogBody);
+  } else if (kind === "decks") {
+    dialogTitle.textContent = "Explore Sparta History";
+    renderDeckDialog(dialogBody, allAds, currentDeck, store, {
+      onSelectDeck: (dk) => switchDeck(dk),
+    });
   } else if (kind === "stats") {
     dialogTitle.textContent = "Press Room Statistics";
     renderStatsDialog(dialogBody, store, allAds.length);
   } else if (kind === "archive") {
     dialogTitle.textContent = "The Morgue File";
-    renderArchiveDialog(dialogBody, allAds, store, archiveFilterDecade, archiveFilterCat, {
-      onFilterChange: (dec, cat) => {
+    renderArchiveDialog(dialogBody, allAds, store, archiveFilterDeck, archiveFilterDecade, archiveFilterCat, {
+      onFilterChange: (dk, dec, cat) => {
+        archiveFilterDeck = dk;
         archiveFilterDecade = dec;
         archiveFilterCat = cat;
         openDialog("archive");
@@ -902,7 +936,11 @@ function bindEvents() {
   });
 
   // Header utility buttons
-  document.getElementById("btn-archive").addEventListener("click", () => openDialog("archive"));
+  document.getElementById("btn-deck").addEventListener("click", () => openDialog("decks"));
+  document.getElementById("btn-archive").addEventListener("click", () => {
+    archiveFilterDeck = currentDeck;
+    openDialog("archive");
+  });
   document.getElementById("btn-stats").addEventListener("click", () => openDialog("stats"));
   document.getElementById("btn-help").addEventListener("click", () => openDialog("rules"));
   document.getElementById("btn-sound").addEventListener("click", () => {

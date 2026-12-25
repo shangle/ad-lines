@@ -11,6 +11,9 @@ import {
   hitTestInsertionIndex,
 } from "../js/timeline-engine.js";
 import {
+  DECKS,
+  getDeckMeta,
+  filterByDeck,
   createDailyState,
   createClassicState,
   createEndlessState,
@@ -29,17 +32,45 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const catalogPath = path.resolve(__dirname, "../data/catalog.json");
 
-// 0. Real encoded catalog round-trip & anti-spoiler checks
+// 0. Real encoded catalog round-trip, multi-deck coverage & anti-spoiler checks
 const envelope = JSON.parse(fs.readFileSync(catalogPath, "utf-8"));
 const realAds = decodeCatalog(envelope);
-assert.ok(realAds.length >= 40, `Expected >=40 real ads, got ${realAds.length}`);
+assert.ok(realAds.length >= 95, `Expected >=95 real items, got ${realAds.length}`);
+const validDecks = new Set(["ads", "sports", "milestones", "town"]);
 for (const ad of realAds) {
-  assert.ok(!/19\d\d/.test(ad.id), `Card ID leaks year: ${ad.id}`);
-  assert.ok(!/19\d\d/.test(ad.image), `Image path leaks year: ${ad.image}`);
+  assert.ok(!/(18|19)\d\d/.test(ad.id), `Card ID leaks year: ${ad.id}`);
+  assert.ok(!/(18|19)\d\d/.test(ad.image), `Image path leaks year: ${ad.image}`);
   assert.match(ad.image, /^assets\/ads\/[0-9a-f]{10}\.webp$/);
+  assert.ok(validDecks.has(ad.deck), `Invalid deck: ${ad.deck}`);
 }
 const yearSeq = realAds.map((a) => a.year);
 assert.notDeepEqual(yearSeq, [...yearSeq].sort((a, b) => a - b), "Catalog must be shuffled");
+
+// 0b. Multi-deck engine checks against real catalog
+assert.equal(DECKS.length, 5);
+for (const dk of DECKS) {
+  const meta = getDeckMeta(dk.id);
+  assert.equal(meta.id, dk.id);
+  const subset = filterByDeck(realAds, dk.id);
+  assert.ok(subset.length >= 15, `Deck ${dk.id} too small: ${subset.length}`);
+  const dd1 = createDailyState(realAds, "2026-12-25", dk.id);
+  const dd2 = createDailyState(realAds, "2026-12-25", dk.id);
+  assert.equal(dd1.deckId, dk.id);
+  assert.equal(dd1.timeline[0].id, dd2.timeline[0].id, `Daily anchor determinism failed for ${dk.id}`);
+  assert.deepEqual(dd1.queue.map((c) => c.id), dd2.queue.map((c) => c.id));
+  const dyrs = new Set([dd1.timeline[0].year, ...dd1.queue.map((c) => c.year)]);
+  assert.equal(dyrs.size, 1 + dd1.totalTurns, `Distinct years required for ${dk.id}`);
+  if (dk.id !== "all") {
+    assert.ok([dd1.timeline[0], ...dd1.queue].every((c) => c.deck === dk.id), `All cards in ${dk.id} must match deck`);
+  } else {
+    const deckSpread = new Set([dd1.timeline[0], ...dd1.queue].map((c) => c.deck));
+    assert.ok(deckSpread.size >= 3, `All Sparta Daily should span >=3 collections, got ${[...deckSpread]}`);
+  }
+  const dc = createClassicState(realAds, mulberry32(7), dk.id);
+  assert.equal(dc.hand.length, CLASSIC_HAND_SIZE);
+  const de = createEndlessState(realAds, mulberry32(11), dk.id);
+  assert.equal(de.lives, ENDLESS_LIVES);
+}
 
 const mockAds = [
   1906, 1908, 1911, 1915, 1919, 1923, 1926, 1929,
@@ -210,4 +241,4 @@ assert.ok(dense12.cards[6].scale > dense12.cards[11].scale, "Right wedge neighbo
 assert.ok(dense12.cards[5].isNeighbor && dense12.cards[6].isNeighbor);
 assert.ok(CARD_W > 0);
 
-console.log(`ALL GAME ENGINE, CATALOG & TIMELINE PHYSICS TESTS PASSED (${realAds.length} obfuscated ads verified).`);
+console.log(`ALL GAME ENGINE, MULTI-DECK, CATALOG & TIMELINE PHYSICS TESTS PASSED (${realAds.length} obfuscated items verified).`);

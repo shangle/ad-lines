@@ -1,6 +1,6 @@
-// Pure, DOM-free game engine for Sparta Ad Lines.
-// Supports three modes:
-//   - daily: Deterministic daily edition (1 anchor + 5 mystery ads, Laugh Lines style)
+// Pure, DOM-free game engine for Sparta Lines.
+// Supports five archival collections across three modes:
+//   - daily: Deterministic daily edition (1 anchor + 5 mystery clippings, Laugh Lines style)
 //   - classic: Timeline board game rules (1 anchor + 5-card hand, discard + draw penalty on miss)
 //   - endless: The Long Press (1 anchor + 3 Press Passes / lives, play through deck)
 
@@ -8,6 +8,54 @@ export const DAILY_EPOCH = "2026-12-23";
 export const DAILY_MYSTERY_COUNT = 5;
 export const CLASSIC_HAND_SIZE = 5;
 export const ENDLESS_LIVES = 3;
+
+export const DECKS = [
+  {
+    id: "all",
+    label: "All Sparta History",
+    shortLabel: "All Sparta",
+    prompt: "When in Sparta history?",
+    tagline: "Ads, sports, weddings, babies & town life (1882–1978)",
+  },
+  {
+    id: "ads",
+    label: "Vintage Ads",
+    shortLabel: "Vintage Ads",
+    prompt: "When did this ad run?",
+    tagline: "Main Street merchants & classic display ads",
+  },
+  {
+    id: "sports",
+    label: "Sparta Spartans & Sports",
+    shortLabel: "Sparta Sports",
+    prompt: "When was this sports moment?",
+    tagline: "Varsity teams, sports stars & local leagues",
+  },
+  {
+    id: "milestones",
+    label: "Weddings, Babies & Milestones",
+    shortLabel: "Milestones",
+    prompt: "When was this milestone?",
+    tagline: "Bridal portraits, anniversaries, births & tributes",
+  },
+  {
+    id: "town",
+    label: "Town Life & Community",
+    shortLabel: "Town Life",
+    prompt: "When was this captured?",
+    tagline: "Schools, Main Street, orchards & Sparta neighbors",
+  },
+];
+
+export function getDeckMeta(deckId = "all") {
+  return DECKS.find((d) => d.id === deckId) || DECKS[0];
+}
+
+export function filterByDeck(cards, deckId = "all") {
+  if (!Array.isArray(cards)) return [];
+  if (!deckId || deckId === "all") return cards.slice();
+  return cards.filter((c) => (c.deck || "ads") === deckId);
+}
 
 export function getLocalDateKey(date = new Date()) {
   const y = date.getFullYear();
@@ -88,13 +136,19 @@ export function getSlotWindowLabel(timeline, slotIndex) {
 }
 
 /**
- * Select `count` cards with distinct years, balanced across decades when possible.
+ * Select `count` cards with distinct years, balanced across decades (and decks when requested).
  */
-export function selectDistinctYearCards(ads, count, rng = Math.random, preferDecadeSpread = true) {
+export function selectDistinctYearCards(
+  ads,
+  count,
+  rng = Math.random,
+  preferDecadeSpread = true,
+  preferDeckSpread = false
+) {
   if (!Array.isArray(ads) || ads.length === 0) return [];
   const shuffled = shuffleWithRng(ads, rng);
 
-  if (!preferDecadeSpread) {
+  if (!preferDecadeSpread && !preferDeckSpread) {
     const out = [];
     const usedYears = new Set();
     for (const ad of shuffled) {
@@ -106,30 +160,58 @@ export function selectDistinctYearCards(ads, count, rng = Math.random, preferDec
     return out;
   }
 
-  // Group shuffled ads by decade
-  const byDecade = new Map();
-  for (const ad of shuffled) {
-    const dec = Math.floor(ad.year / 10) * 10;
-    if (!byDecade.has(dec)) byDecade.set(dec, []);
-    byDecade.get(dec).push(ad);
-  }
-
-  const decades = shuffleWithRng([...byDecade.keys()], rng);
   const picked = [];
   const usedYears = new Set();
+  const usedDecades = new Set();
 
-  // Pass 1: take up to 1 distinct-year card per decade in shuffled order
-  for (const dec of decades) {
-    if (picked.length >= count) break;
-    const bucket = byDecade.get(dec);
-    const candidate = bucket.find((a) => !usedYears.has(a.year));
-    if (candidate) {
-      picked.push(candidate);
-      usedYears.add(candidate.year);
+  // Optional pass 0: cover distinct archival decks first so "All Sparta" Daily feels like a tour
+  if (preferDeckSpread) {
+    const byDeck = new Map();
+    for (const ad of shuffled) {
+      const dk = ad.deck || "ads";
+      if (!byDeck.has(dk)) byDeck.set(dk, []);
+      byDeck.get(dk).push(ad);
+    }
+    const deckKeys = shuffleWithRng([...byDeck.keys()], rng);
+    for (const dk of deckKeys) {
+      if (picked.length >= count) break;
+      const bucket = byDeck.get(dk);
+      // Prefer a card from an unused decade as well as an unused year
+      const cand =
+        bucket.find((a) => !usedYears.has(a.year) && !usedDecades.has(Math.floor(a.year / 10) * 10)) ||
+        bucket.find((a) => !usedYears.has(a.year));
+      if (cand) {
+        picked.push(cand);
+        usedYears.add(cand.year);
+        usedDecades.add(Math.floor(cand.year / 10) * 10);
+      }
     }
   }
 
-  // Pass 2: fill any remainder randomly from unused years
+  // Group remaining shuffled ads by decade
+  if (preferDecadeSpread && picked.length < count) {
+    const byDecade = new Map();
+    for (const ad of shuffled) {
+      const dec = Math.floor(ad.year / 10) * 10;
+      if (!byDecade.has(dec)) byDecade.set(dec, []);
+      byDecade.get(dec).push(ad);
+    }
+
+    const decades = shuffleWithRng([...byDecade.keys()], rng);
+    for (const dec of decades) {
+      if (picked.length >= count) break;
+      if (usedDecades.has(dec)) continue;
+      const bucket = byDecade.get(dec);
+      const candidate = bucket.find((a) => !usedYears.has(a.year));
+      if (candidate) {
+        picked.push(candidate);
+        usedYears.add(candidate.year);
+        usedDecades.add(dec);
+      }
+    }
+  }
+
+  // Fill any remainder randomly from unused years
   if (picked.length < count) {
     for (const ad of shuffled) {
       if (picked.length >= count) break;
@@ -144,12 +226,17 @@ export function selectDistinctYearCards(ads, count, rng = Math.random, preferDec
 }
 
 /**
- * Create a new Daily Edition game state (deterministic by dateKey).
+ * Create a new Daily Edition game state (deterministic by dateKey & deckId).
  */
-export function createDailyState(ads, dateKey = getLocalDateKey()) {
-  const rng = mulberry32(hashString(`sparta-ad-lines-daily:${dateKey}`));
-  const totalCards = 1 + DAILY_MYSTERY_COUNT;
-  const selected = selectDistinctYearCards(ads, totalCards, rng, true);
+export function createDailyState(ads, dateKey = getLocalDateKey(), deckId = "all") {
+  const pool = filterByDeck(ads, deckId);
+  const activePool = pool.length >= 2 ? pool : ads;
+  const seedKey = deckId === "all"
+    ? `sparta-ad-lines-daily:${dateKey}`
+    : `sparta-ad-lines-daily:${deckId}:${dateKey}`;
+  const rng = mulberry32(hashString(seedKey));
+  const totalCards = Math.min(1 + DAILY_MYSTERY_COUNT, new Set(activePool.map((c) => c.year)).size);
+  const selected = selectDistinctYearCards(activePool, totalCards, rng, true, deckId === "all");
 
   // Pick a balanced middle-ish anchor so the player gets both earlier & later slots quickly
   const sorted = selected.slice().sort(compareAds);
@@ -159,6 +246,7 @@ export function createDailyState(ads, dateKey = getLocalDateKey()) {
 
   return {
     mode: "daily",
+    deckId,
     dateKey,
     editionNumber: getEditionNumber(dateKey),
     anchorId: anchor.id,
@@ -185,10 +273,12 @@ export function createDailyState(ads, dateKey = getLocalDateKey()) {
 /**
  * Create a new Timeline Classic game state.
  */
-export function createClassicState(ads, rng = Math.random) {
+export function createClassicState(ads, rng = Math.random, deckId = "all") {
+  const pool = filterByDeck(ads, deckId);
+  const activePool = pool.length >= 2 ? pool : ads;
   // Build distinct-year deck so placement is always crisp and unambiguous
-  const distinctDeck = selectDistinctYearCards(ads, ads.length, rng, false);
-  // Pick a mid-century-ish anchor if available
+  const distinctDeck = selectDistinctYearCards(activePool, activePool.length, rng, false, false);
+  // Pick a mid-span anchor if available
   const sorted = distinctDeck.slice().sort(compareAds);
   const anchorPool = sorted.slice(
     Math.floor(sorted.length * 0.25),
@@ -201,6 +291,7 @@ export function createClassicState(ads, rng = Math.random) {
 
   return {
     mode: "classic",
+    deckId,
     dateKey: null,
     editionNumber: null,
     anchorId: anchor.id,
@@ -227,8 +318,10 @@ export function createClassicState(ads, rng = Math.random) {
 /**
  * Create a new Endless Streak ("The Long Press") game state.
  */
-export function createEndlessState(ads, rng = Math.random) {
-  const distinctDeck = selectDistinctYearCards(ads, ads.length, rng, false);
+export function createEndlessState(ads, rng = Math.random, deckId = "all") {
+  const pool = filterByDeck(ads, deckId);
+  const activePool = pool.length >= 2 ? pool : ads;
+  const distinctDeck = selectDistinctYearCards(activePool, activePool.length, rng, false, false);
   const sorted = distinctDeck.slice().sort(compareAds);
   const anchorPool = sorted.slice(
     Math.floor(sorted.length * 0.25),
@@ -239,6 +332,7 @@ export function createEndlessState(ads, rng = Math.random) {
 
   return {
     mode: "endless",
+    deckId,
     dateKey: null,
     editionNumber: null,
     anchorId: anchor.id,
@@ -452,10 +546,12 @@ export function advanceTurn(state) {
 
 export function formatShareText(state, baseUrl = "https://shangle.me/ad-lines/") {
   const squares = state.results.map((r) => (r === "hit" ? "🟩" : "🟥")).join("");
+  const deckMeta = getDeckMeta(state.deckId || "all");
+  const noun = state.deckId === "ads" ? "vintage ads" : "Sparta clippings";
   if (state.mode === "daily") {
     const accuracy = state.totalTurns ? `${state.score}/${state.totalTurns}` : `${state.score}`;
     return [
-      `📰 Sparta Ad Lines — Edition #${state.editionNumber} (${state.dateKey})`,
+      `📰 Sparta Lines — Daily #${state.editionNumber} • ${deckMeta.shortLabel} (${state.dateKey})`,
       `Score: ${accuracy}  ${squares}`,
       baseUrl,
     ].join("\n");
@@ -463,15 +559,15 @@ export function formatShareText(state, baseUrl = "https://shangle.me/ad-lines/")
   if (state.mode === "classic") {
     const pct = state.turnsTaken ? Math.round((state.score / state.turnsTaken) * 100) : 0;
     return [
-      `📰 Sparta Ad Lines — Timeline Classic`,
+      `📰 Sparta Lines — Timeline Classic • ${deckMeta.shortLabel}`,
       `Cleared hand in ${state.turnsTaken} turns (${pct}% accurate)`,
       squares,
       baseUrl,
     ].join("\n");
   }
   return [
-    `📰 Sparta Ad Lines — The Long Press`,
-    `Placed ${state.score} vintage ads on the timeline!`,
+    `📰 Sparta Lines — The Long Press • ${deckMeta.shortLabel}`,
+    `Placed ${state.score} ${noun} on the timeline!`,
     squares,
     baseUrl,
   ].join("\n");

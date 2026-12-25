@@ -1,5 +1,13 @@
-// Rendering helpers for Sparta Ad Lines v3 (unified .game-card, zero-spoiler unrevealed DOM).
-import { getSlotWindowLabel } from "./game.js";
+// Rendering helpers for Sparta Lines (unified .game-card, zero-spoiler unrevealed DOM, multi-collection explorer).
+import { DECKS, getDeckMeta, getSlotWindowLabel } from "./game.js";
+
+const DECK_ICONS = {
+  all: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  ads: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/></svg>`,
+  sports: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+  milestones: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+  town: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>`,
+};
 
 export function esc(str) {
   return String(str ?? "")
@@ -43,7 +51,7 @@ export function buildGameCardEl(card, {
   const subText = revealed ? `${card.advertiser} • ${card.dateDisplay}` : "Drag onto timeline";
   const altText = revealed
     ? `${card.advertiser} — ${card.title} (${card.dateDisplay})`
-    : "Vintage newspaper advertisement clipping — date hidden";
+    : "Archival Sparta history clipping — date hidden";
 
   el.innerHTML = `
     <div class="card-year-banner${revealed ? "" : " is-mystery"}">${yearHtml}</div>
@@ -160,7 +168,7 @@ export function renderStatusRibbon(barEl, innerEl, state, placePhase, activeInde
         ? `Edition #${state.editionNumber} Complete • ${state.score}/${state.totalTurns}`
         : state.mode === "classic"
           ? `Hand Cleared in ${state.turnsTaken} Turns`
-          : `Run Ended • ${state.score} Ads Placed`;
+          : `Run Ended • ${state.score} Clippings Placed`;
     innerEl.innerHTML = `<strong>${esc(label)}</strong><button class="ribbon-btn" id="btn-ribbon-summary" type="button">View Summary</button>`;
     innerEl.querySelector("#btn-ribbon-summary")?.addEventListener("click", onOpenSummary);
   }
@@ -175,22 +183,24 @@ export function renderRevealDock(dockInner, state, { onNext, onOpenLightbox }) {
     (state.mode === "endless" && ((state.lives ?? 0) <= 0 || state.queue.length === 0));
 
   const btnLabel = isLast ? "View Results →" : "Next Clipping →";
+  const deckMeta = getDeckMeta(c.deck || "ads");
 
   dockInner.innerHTML = `
     <div class="reveal-dock">
-      <div class="reveal-thumb-wrap ${rev.correct ? "is-hit" : "is-miss"}" id="rev-thumb-zoom" role="button" tabindex="0" aria-label="Magnify revealed advertisement">
+      <div class="reveal-thumb-wrap ${rev.correct ? "is-hit" : "is-miss"}" id="rev-thumb-zoom" role="button" tabindex="0" aria-label="Magnify revealed clipping">
         <img src="${esc(c.image)}" alt="${esc(c.advertiser)} — ${esc(c.title)}">
         <span class="reveal-stamp ${rev.correct ? "hit" : "miss"}">${rev.correct ? "✓" : "✕"} ${c.year}</span>
       </div>
       <div class="reveal-copy">
         <div class="rev-meta-row">
           <span class="rev-year">${esc(c.dateDisplay)}</span>
+          <span class="rev-deck-pill">${esc(deckMeta.shortLabel)}</span>
           <span class="rev-cat">${esc(c.category)}</span>
         </div>
         <h3 class="rev-title">${esc(c.advertiser)} — ${esc(c.title)}</h3>
         <div class="rev-source">${esc(c.newspaper)}${c.page ? ` • Page ${c.page}` : ""}</div>
         <div class="rev-clue-scroll"><strong>Curator&rsquo;s Note:</strong> ${esc(c.clueNote)}</div>
-        <a class="rev-scan-link" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">Original Archival Scan &nearr;</a>
+        <a class="rev-scan-link" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">Original Archival Source &nearr;</a>
       </div>
       <div class="reveal-cta-col">
         <button class="btn-next-turn${rev.correct ? "" : " is-miss"}" id="btn-next-turn" type="button">${esc(btnLabel)}</button>
@@ -271,8 +281,15 @@ export function renderSummarySheet(sheetEl, state, store, { onShare, onSwitchMod
 export function renderRulesDialog(bodyEl) {
   bodyEl.innerHTML = `
     <div class="rules-block">
-      <h3>How to Play</h3>
-      <p>Every clipping is a real vintage display advertisement from Sparta, Michigan&rsquo;s <em>The Sentinel Leader</em> (1906–1971) and <em>North Kent Leader</em> (1977–1978). Look closely at typography, illustrations, prices, phone formats, and phrasing — then drag each ad into the right gap on the timeline.</p>
+      <h3>Explore Sparta History</h3>
+      <p>Every clipping and photograph comes from the <strong>Sparta Township Historical Commission</strong> archives — including <em>The Sentinel Leader</em> (1906–1971), <em>North Kent Leader</em> (1977–1978), and museum photo collections back to 1882.</p>
+      <ul>
+        <li><strong>All Sparta History:</strong> Mixed daily tour across ads, sports, milestones &amp; town life.</li>
+        <li><strong>Vintage Ads:</strong> Main Street merchants, cars, appliances &amp; classic display typography.</li>
+        <li><strong>Sparta Spartans &amp; Sports:</strong> Varsity teams, local athletes, wrestling, baseball &amp; homecoming.</li>
+        <li><strong>Weddings, Babies &amp; Milestones:</strong> Bridal portraits, engagements, anniversaries, births &amp; veteran tributes.</li>
+        <li><strong>Town Life &amp; Community:</strong> Schools, Main Street, orchards, parades &amp; Sparta neighbors.</li>
+      </ul>
     </div>
     <div class="rules-block">
       <h3>Smooth Card Insertion</h3>
@@ -291,9 +308,46 @@ export function renderRulesDialog(bodyEl) {
     </div>
     <div class="rules-block">
       <h3>Archival Credits</h3>
-      <p>Scans courtesy of the <strong>Sparta Township Historical Commission</strong> (<a href="https://spartahistory.org/newspaper_splits/" target="_blank" rel="noopener noreferrer">spartahistory.org/newspaper_splits/</a>). Inspired by <em>The New Yorker</em>&rsquo;s Laugh Lines and the board game Timeline. Curated for <a href="https://shangle.me/" target="_blank" rel="noopener noreferrer">shangle.me</a>.</p>
+      <p>Scans &amp; photographs courtesy of the <strong>Sparta Township Historical Commission</strong> (<a href="https://spartahistory.org/" target="_blank" rel="noopener noreferrer">spartahistory.org</a>). Inspired by <em>The New Yorker</em>&rsquo;s Laugh Lines and the board game Timeline. Curated for <a href="https://shangle.me/" target="_blank" rel="noopener noreferrer">shangle.me</a>.</p>
     </div>
   `;
+}
+
+export function renderDeckDialog(bodyEl, allCards, currentDeckId, store, { onSelectDeck }) {
+  const discovered = new Set(store.discoveredIds);
+  const cardsHtml = DECKS.map((d) => {
+    const subset = d.id === "all" ? allCards : allCards.filter((c) => (c.deck || "ads") === d.id);
+    const years = subset.map((c) => c.year);
+    const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "—";
+    const found = subset.filter((c) => discovered.has(c.id)).length;
+    const pct = subset.length ? Math.round((found / subset.length) * 100) : 0;
+    const isActive = d.id === currentDeckId;
+
+    return `
+      <button class="deck-card${isActive ? " is-active" : ""}" type="button" data-deck-id="${esc(d.id)}">
+        <div class="deck-card-top">
+          <span class="deck-icon">${DECK_ICONS[d.id] || DECK_ICONS.all}</span>
+          <span class="deck-span-badge">${esc(span)}</span>
+        </div>
+        <div class="deck-card-title">${esc(d.label)}</div>
+        <div class="deck-card-desc">${esc(d.tagline)}</div>
+        <div class="deck-progress-row">
+          <div class="deck-progress-bar"><div class="deck-progress-fill" style="width:${pct}%"></div></div>
+          <span class="deck-progress-text">${found}/${subset.length} explored</span>
+        </div>
+        ${isActive ? `<span class="deck-active-pill">Playing</span>` : ""}
+      </button>
+    `;
+  }).join("");
+
+  bodyEl.innerHTML = `
+    <p class="deck-intro">Choose a collection to play in <strong>Daily</strong>, <strong>Classic</strong>, or <strong>Endless</strong> mode. Each collection has its own Daily Edition and tracks your exploration progress.</p>
+    <div class="deck-grid">${cardsHtml}</div>
+  `;
+
+  bodyEl.querySelectorAll("[data-deck-id]").forEach((btn) => {
+    btn.addEventListener("click", () => onSelectDeck(btn.dataset.deckId));
+  });
 }
 
 export function renderStatsDialog(bodyEl, store, totalAds) {
@@ -333,19 +387,28 @@ export function renderStatsDialog(bodyEl, store, totalAds) {
   `;
 }
 
-export function renderArchiveDialog(bodyEl, ads, store, filterDecade, filterCat, { onFilterChange, onInspect }) {
+export function renderArchiveDialog(bodyEl, ads, store, filterDeck, filterDecade, filterCat, { onFilterChange, onInspect }) {
   const discovered = new Set(store.discoveredIds);
-  const decades = [...new Set(ads.map((a) => `${Math.floor(a.year / 10) * 10}s`))].sort();
-  const categories = [...new Set(ads.map((a) => a.category))].sort();
+  const deckSubset = filterDeck === "all" ? ads : ads.filter((a) => (a.deck || "ads") === filterDeck);
+  const decades = [...new Set(deckSubset.map((a) => `${Math.floor(a.year / 10) * 10}s`))].sort();
+  const categories = [...new Set(deckSubset.map((a) => a.category))].sort();
+  const safeDec = filterDecade === "all" || decades.includes(filterDecade) ? filterDecade : "all";
+  const safeCat = filterCat === "all" || categories.includes(filterCat) ? filterCat : "all";
 
-  const filtered = ads
+  const filtered = deckSubset
     .filter((ad) => {
       const dec = `${Math.floor(ad.year / 10) * 10}s`;
-      if (filterDecade !== "all" && dec !== filterDecade) return false;
-      if (filterCat !== "all" && ad.category !== filterCat) return false;
+      if (safeDec !== "all" && dec !== safeDec) return false;
+      if (safeCat !== "all" && ad.category !== safeCat) return false;
       return true;
     })
     .sort((a, b) => a.sortKey - b.sortKey);
+
+  const deckTabs = DECKS.map((d) => {
+    const sub = d.id === "all" ? ads : ads.filter((a) => (a.deck || "ads") === d.id);
+    const found = sub.filter((a) => discovered.has(a.id)).length;
+    return `<button class="archive-deck-tab${filterDeck === d.id ? " is-active" : ""}" type="button" data-arch-deck="${esc(d.id)}">${esc(d.shortLabel)} <span class="tab-count">${found}/${sub.length}</span></button>`;
+  }).join("");
 
   const gridHtml = filtered
     .map((ad) => {
@@ -353,14 +416,14 @@ export function renderArchiveDialog(bodyEl, ads, store, filterDecade, filterCat,
         return `
           <div class="archive-item is-locked">
             <span style="font-size:1.15rem" aria-hidden="true">&#128274;</span>
-            <div class="archive-item-meta">Undiscovered</div>
+            <div class="archive-item-meta">${esc(getDeckMeta(ad.deck || "ads").shortLabel)}</div>
           </div>
         `;
       }
       return `
         <button class="archive-item is-unlocked" type="button" data-archive-id="${esc(ad.id)}">
           <img class="archive-thumb" src="${esc(ad.image)}" alt="${esc(ad.advertiser)} (${ad.year})" loading="lazy">
-          <div class="archive-year">${ad.year}</div>
+          <div class="archive-year">${ad.year} &bull; <span class="archive-deck-tag">${esc(getDeckMeta(ad.deck || "ads").shortLabel)}</span></div>
           <div class="archive-item-title">${esc(ad.title)}</div>
           <div class="archive-item-meta">${esc(ad.advertiser)}</div>
         </button>
@@ -369,29 +432,33 @@ export function renderArchiveDialog(bodyEl, ads, store, filterDecade, filterCat,
     .join("");
 
   bodyEl.innerHTML = `
+    <div class="archive-deck-tabs" role="tablist" aria-label="Filter by collection">${deckTabs}</div>
     <div class="archive-filters">
       <div style="font-family:var(--font-mono);font-size:0.78rem;">
-        Discovered: <strong>${discovered.size} / ${ads.length}</strong> clippings
+        Explored: <strong>${discovered.size} / ${ads.length}</strong> Sparta clippings
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <select class="archive-filter-select" id="arch-decade">
-          <option value="all"${filterDecade === "all" ? " selected" : ""}>All Decades</option>
-          ${decades.map((d) => `<option value="${d}"${filterDecade === d ? " selected" : ""}>${d}</option>`).join("")}
+          <option value="all"${safeDec === "all" ? " selected" : ""}>All Decades</option>
+          ${decades.map((d) => `<option value="${d}"${safeDec === d ? " selected" : ""}>${d}</option>`).join("")}
         </select>
         <select class="archive-filter-select" id="arch-cat">
-          <option value="all"${filterCat === "all" ? " selected" : ""}>All Categories</option>
-          ${categories.map((c) => `<option value="${esc(c)}"${filterCat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}
+          <option value="all"${safeCat === "all" ? " selected" : ""}>All Categories</option>
+          ${categories.map((c) => `<option value="${esc(c)}"${safeCat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}
         </select>
       </div>
     </div>
     <div class="archive-grid">${gridHtml}</div>
   `;
 
+  bodyEl.querySelectorAll("[data-arch-deck]").forEach((btn) => {
+    btn.addEventListener("click", () => onFilterChange(btn.dataset.archDeck, "all", "all"));
+  });
   bodyEl.querySelector("#arch-decade")?.addEventListener("change", (e) => {
-    onFilterChange(e.target.value, filterCat);
+    onFilterChange(filterDeck, e.target.value, safeCat);
   });
   bodyEl.querySelector("#arch-cat")?.addEventListener("change", (e) => {
-    onFilterChange(filterDecade, e.target.value);
+    onFilterChange(filterDeck, safeDec, e.target.value);
   });
   bodyEl.querySelectorAll("[data-archive-id]").forEach((btn) => {
     const ad = ads.find((a) => a.id === btn.dataset.archiveId);

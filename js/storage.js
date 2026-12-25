@@ -1,4 +1,4 @@
-// localStorage persistence for Sparta Ad Lines.
+// localStorage persistence for Sparta Lines.
 
 const STORAGE_KEY = "sparta_ad_lines_v2";
 
@@ -6,6 +6,7 @@ function defaultData() {
   return {
     soundEnabled: true,
     seenIntro: false,
+    selectedDeck: "all",
     stats: {
       dailyPlayed: 0,
       dailyPerfect: 0,
@@ -20,8 +21,12 @@ function defaultData() {
       totalAttempts: 0,
     },
     discoveredIds: [],
-    dailySessions: {}, // keyed by YYYY-MM-DD -> compact snapshot
+    dailySessions: {}, // keyed by YYYY-MM-DD (for 'all') or YYYY-MM-DD:<deckId>
   };
+}
+
+export function dailySessionKey(dateKey, deckId = "all") {
+  return !deckId || deckId === "all" ? dateKey : `${dateKey}:${deckId}`;
 }
 
 export function loadStore() {
@@ -87,6 +92,7 @@ function prevDateKey(dateKey) {
 
 export function serializeDailyState(state) {
   return {
+    deckId: state.deckId || "all",
     dateKey: state.dateKey,
     editionNumber: state.editionNumber,
     anchorId: state.anchorId ?? null,
@@ -140,6 +146,7 @@ export function restoreDailyState(snap, adsById) {
 
   return {
     mode: "daily",
+    deckId: snap.deckId || "all",
     dateKey: snap.dateKey,
     editionNumber: snap.editionNumber,
     anchorId: snap.anchorId ?? timeline[0]?.id ?? null,

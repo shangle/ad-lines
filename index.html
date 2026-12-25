@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sparta Ad Lines — Historical Newspaper Ad Timeline</title>
-  <meta name="description" content="Arrange real vintage newspaper advertisements from Sparta, Michigan (1906–1978) in chronological order. Inspired by Laugh Lines and Timeline.">
-  <meta property="og:title" content="Sparta Ad Lines — Vintage Newspaper Ad Timeline">
-  <meta property="og:description" content="Can you date real newspaper advertisements from 1906–1978? A daily puzzle & timeline game from the Sparta Township archives.">
+  <title>Sparta Lines — Historical Timeline Game</title>
+  <meta name="description" content="Explore Sparta, Michigan history (1882–1978) by arranging vintage newspaper ads, Sparta Spartans sports, weddings, milestones, and town photographs in chronological order.">
+  <meta property="og:title" content="Sparta Lines — Historical Timeline Game">
+  <meta property="og:description" content="Can you date real newspaper clippings & photos from Sparta, Michigan (1882–1978)? Explore ads, sports, weddings, milestones, and town life.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://shangle.me/ad-lines/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23151f1b'/><rect x='6' y='6' width='52' height='52' rx='4' fill='%23f7f1e3' stroke='%23d9a441' stroke-width='3'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%23191714'>A</text></svg>">
@@ -23,7 +23,12 @@
     <!-- ROW 1: Compact HUD Bar -->
     <header class="hud-bar" id="hud-bar">
       <div class="hud-left">
-        <span class="hud-brand">SPARTA AD LINES</span>
+        <span class="hud-brand">SPARTA LINES</span>
+        <button class="deck-trigger-btn" id="btn-deck" type="button" title="Explore Sparta History Collections" aria-label="Choose collection">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="deck-trigger-label" id="deck-trigger-label">All Sparta</span>
+          <span class="deck-trigger-caret" aria-hidden="true">&#9662;</span>
+        </button>
         <nav class="mode-switch" aria-label="Game modes">
           <button class="mode-pill is-active" data-mode="daily" type="button">Daily</button>
           <button class="mode-pill" data-mode="classic" type="button">Classic</button>
